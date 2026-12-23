@@ -1,5 +1,6 @@
 [build]
   publish = "public"
+  command = "echo Static site, nothing to build"
   functions = "netlify/functions"
 
 [build.environment]
