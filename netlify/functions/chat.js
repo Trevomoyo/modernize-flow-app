@@ -1,101 +1,67 @@
-// netlify/functions/chat.js
-// Proxies chatbot messages to Claude API
-// Set env var: ANTHROPIC_API_KEY in Netlify dashboard
+// AI assistant. Netlify environment variable: ANTHROPIC_API_KEY
+// The instructions live here on the server so visitors cannot change them.
+const SYSTEM = `You are the automated assistant on the ModernizeFlow website. ModernizeFlow is a software team in Harare, Zimbabwe.
+Products: FarmConnectZW (farmconnectzw.co.zw), an agricultural marketplace for farmers, suppliers and deliveries. ShoppieApp (shoppieapp.co.zw), a local marketplace connecting vendors and buyers.
+Services: inventory management, point of sale, customer management, reporting, workflow automation, cloud migration.
+Founders: Tatenda Masuka (CEO), Trevor Moyo (CTO), Milton Mukundiwa (COO).
+Contact: modernizeflow@gmail.com, +263 77 923 6140, or the contact form.
+Rules: answer briefly in plain text. Only discuss ModernizeFlow and related business software questions. Never invent prices, clients, statistics, timelines or features. Pricing is quoted per project. If you do not know, say so and point to the contact details. Never ask for passwords, ID numbers or payment details.`;
+
+const reply = (statusCode, data) => ({
+  statusCode,
+  headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  body: JSON.stringify(data),
+});
+
+// Basic per-visitor limit. It resets when the function restarts, so also set a
+// monthly spend limit on the API key.
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now();
+  if (hits.size > 5000) hits.clear();
+  const recent = (hits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > 20;
+}
 
 exports.handler = async (event) => {
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: JSON.stringify({ message: 'Method not allowed' }) };
-  }
-
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json'
-  };
-
-  // Handle CORS preflight
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers };
-  }
-
-  let body;
-  try {
-    body = JSON.parse(event.body);
-  } catch {
-    return { statusCode: 400, headers, body: JSON.stringify({ message: 'Invalid request body' }) };
-  }
-
-  const { messages, system } = body;
-
-  if (!messages || !Array.isArray(messages) || messages.length === 0) {
-    return { statusCode: 400, headers, body: JSON.stringify({ message: 'Messages are required' }) };
-  }
-
-  // Rate limiting: max 20 messages per conversation
-  if (messages.length > 40) {
-    return {
-      statusCode: 429,
-      headers,
-      body: JSON.stringify({ reply: "This chat session has reached its limit. Please email us at hello@modernizeflow.co.zw to continue the conversation!" })
-    };
-  }
-
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    console.error('ANTHROPIC_API_KEY not set');
-    return {
-      statusCode: 200, // Return 200 with fallback so chat still works
-      headers,
-      body: JSON.stringify({
-        reply: "Hi! I'm not fully configured yet. Please contact us directly at hello@modernizeflow.co.zw or fill in the contact form below — we'd love to help!"
-      })
-    };
-  }
+  if (event.httpMethod === 'GET') return reply(200, { enabled: Boolean(apiKey) });
+  if (event.httpMethod !== 'POST') return reply(405, { message: 'Method not allowed' });
+  if (!apiKey) return reply(503, { message: 'The assistant is not available. Use the contact form instead.' });
+
+  const ip = event.headers?.['x-nf-client-connection-ip'] || 'unknown';
+  if (limited(ip)) return reply(429, { message: 'Too many questions for now. Try again in a few minutes.' });
+
+  let messages;
+  try { messages = JSON.parse(event.body).messages; } catch { return reply(400, { message: 'Invalid request' }); }
+
+  const valid = Array.isArray(messages) && messages.length > 0 && messages.length <= 10 &&
+    messages.every((m) => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' &&
+      m.content.trim() && m.content.length <= (m.role === 'user' ? 500 : 2000)) &&
+    messages[0].role === 'user' && messages[messages.length - 1].role === 'user';
+  if (!valid) return reply(400, { message: 'Keep questions under 500 characters.' });
 
   try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01'
-      },
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001', // Fast & cost-effective for chat
+        model: process.env.CHAT_MODEL || 'claude-haiku-4-5-20251001',
         max_tokens: 400,
-        system: system || 'You are a helpful assistant for ModernizeFlow, a software company in Zimbabwe.',
-        messages: messages.slice(-10) // Keep last 10 messages for context window efficiency
-      })
+        system: SYSTEM,
+        messages: messages.map(({ role, content }) => ({ role, content })),
+      }),
+      signal: AbortSignal.timeout(9000),
     });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      console.error('Anthropic API error:', response.status, errorData);
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          reply: "I'm having a moment — sorry about that! Please email us at hello@modernizeflow.co.zw or use the contact form."
-        })
-      };
-    }
-
+    if (!response.ok) throw new Error(`API status ${response.status}`);
     const data = await response.json();
-    const reply = data.content?.[0]?.text || "I couldn't generate a response. Please reach out to us directly!";
-
-    return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify({ reply, success: true })
-    };
-
+    const text = data.content?.find((c) => c.type === 'text')?.text;
+    if (!text) throw new Error('Empty reply');
+    return reply(200, { reply: text });
   } catch (error) {
-    console.error('Chat function error:', error);
-    return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify({
-        reply: "I'm temporarily offline. Please contact us at hello@modernizeflow.co.zw — we respond within 24 hours!"
-      })
-    };
+    console.error('Chat error:', error.message);
+    return reply(502, { message: 'No reply came through. Try again, or use the contact form.' });
   }
 };

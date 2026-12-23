@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModernizeFlow: software development in Harare</title>
+  <meta name="description" content="ModernizeFlow builds web software for Zimbabwean businesses. See FarmConnectZW and ShoppieApp.">
+  <link rel="canonical" href="https://modernizeflow.co.zw/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ModernizeFlow: software development in Harare">
+  <meta property="og:description" content="We build web software for Zimbabwean businesses, including FarmConnectZW and ShoppieApp.">
+  <meta property="og:url" content="https://modernizeflow.co.zw/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ModernizeFlow","url":"https://modernizeflow.co.zw/","email":"modernizeflow@gmail.com","telephone":"+263779236140","address":{"@type":"PostalAddress","addressLocality":"Harare","addressCountry":"ZW"}}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="/">ModernizeFlow</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+      <nav id="nav" class="nav" aria-label="Main">
+        <a href="/#work">Our work</a>
+        <a href="/#services">Services</a>
+        <a href="/#team">Team</a>
+        <a class="btn" href="/#contact">Contact us</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="intro wrap">
+      <h1>We build web software for Zimbabwean businesses.</h1>
+      <p class="lead">ModernizeFlow is a software team in Harare. We help businesses move from paper and spreadsheets to systems they can run every day.</p>
+    </section>
+
+    <section class="work wrap" id="work" aria-labelledby="work-h">
+      <h2 id="work-h">Products we have built</h2>
+      <div class="products">
+        <article class="product farm">
+          <div>
+            <h3>FarmConnectZW</h3>
+            <p>An agricultural marketplace that brings together farmers, suppliers and deliveries.</p>
+          </div>
+          <a href="https://farmconnectzw.co.zw" rel="noopener">Visit farmconnectzw.co.zw</a>
+        </article>
+        <article class="product shop">
+          <div>
+            <h3>ShoppieApp</h3>
+            <p>A local marketplace where vendors list their products and buyers browse shops and categories near them.</p>
+          </div>
+          <a href="https://shoppieapp.co.zw" rel="noopener">Visit shoppieapp.co.zw</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="services" aria-labelledby="services-h">
+      <div class="wrap split">
+        <h2 id="services-h">What we can build for you</h2>
+        <dl class="services">
+          <div><dt>Inventory management</dt><dd>Track stock as it moves and see what needs reordering.</dd></div>
+          <div><dt>Point of sale</dt><dd>Record sales and payments at the till, with daily sales reports.</dd></div>
+          <div><dt>Customer management</dt><dd>Keep customer records and follow-ups in one place.</dd></div>
+          <div><dt>Reporting</dt><dd>Turn the records you already keep into summaries you can act on.</dd></div>
+          <div><dt>Workflow automation</dt><dd>Cut out repeated data entry and manual approvals.</dd></div>
+          <div><dt>Cloud migration</dt><dd>Move files and systems online so your team can reach them securely.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap split" id="team" aria-labelledby="team-h">
+      <h2 id="team-h">Who you will work with</h2>
+      <ul class="team">
+        <li>
+          <h3>Tatenda Masuka</h3>
+          <p>Co-founder and CEO. Leads strategy and direction.</p>
+          <p class="links"><a href="mailto:tatendamasuka97@gmail.com">Email Tatenda</a></p>
+        </li>
+        <li>
+          <h3>Trevor Moyo</h3>
+          <p>Co-founder and CTO. Leads the technology.</p>
+          <p class="links"><a href="mailto:moyotrevor624@gmail.com">Email Trevor</a> <a href="https://www.linkedin.com/in/trevor-moyo-5349253a9" rel="noopener">Trevor on LinkedIn</a></p>
+        </li>
+        <li>
+          <h3>Milton Mukundiwa</h3>
+          <p>Co-founder and COO. Leads operations and client support.</p>
+          <p class="links"><a href="mailto:miltonmukundwa6@gmail.com">Email Milton</a></p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="band" id="contact" aria-labelledby="contact-h">
+      <div class="wrap split">
+        <div>
+          <h2 id="contact-h">Tell us what you need</h2>
+          <p>Describe how your business works now and what is slowing you down.</p>
+          <ul class="direct">
+            <li><a href="https://wa.me/263779236140" rel="noopener">Message us on WhatsApp</a></li>
+            <li><a href="tel:+263779236140">Call +263 77 923 6140</a></li>
+            <li><a href="mailto:modernizeflow@gmail.com">modernizeflow@gmail.com</a></li>
+          </ul>
+        </div>
+        <form id="contactForm" class="form" method="post" action="/.netlify/functions/contact">
+          <label>Your name <input name="name" autocomplete="name" maxlength="100" required></label>
+          <label>Email address <input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+          <label>Type of business (optional)
+            <select name="businessType">
+              <option value="">Choose one</option>
+              <option>Retail</option><option>Manufacturing</option><option>Restaurant or hospitality</option>
+              <option>Healthcare</option><option>Finance</option><option>Agriculture</option><option>Other</option>
+            </select>
+          </label>
+          <label>Message <textarea name="message" rows="6" maxlength="4000" required></textarea></label>
+          <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+          <p class="fine">We use these details only to reply to you. <a href="/privacy.html">Privacy</a></p>
+          <button class="btn" type="submit" id="contactBtn">Send message</button>
+          <p class="status" id="contactStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <p class="logo">ModernizeFlow</p>
+        <p>Software development in Harare, Zimbabwe.</p>
+      </div>
+      <ul>
+        <li><a href="mailto:modernizeflow@gmail.com">modernizeflow@gmail.com</a></li>
+        <li><a href="tel:+263779236140">+263 77 923 6140</a></li>
+      </ul>
+      <ul>
+        <li><a href="https://shoppieapp.co.zw" rel="noopener">ShoppieApp</a></li>
+        <li><a href="https://farmconnectzw.co.zw" rel="noopener">FarmConnectZW</a></li>
+        <li><a href="/privacy.html">Privacy</a></li>
+      </ul>
+    </div>
+    <p class="wrap legal">© 2026 ModernizeFlow</p>
+  </footer>
+  <button class="btn chat-open" id="chatOpen" type="button" aria-controls="chat" aria-expanded="false" hidden>Ask a question</button>
+  <section class="chat" id="chat" aria-label="Automated assistant" hidden>
+    <div class="chat-head">
+      <p><strong>AI assistant</strong><br><small>Automated replies. They can be wrong.</small></p>
+      <button type="button" id="chatClose">Close</button>
+    </div>
+    <div class="chat-log" id="chatLog" aria-live="polite">
+      <p class="msg bot">Ask about our products or services.</p>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <label class="sr" for="chatInput">Your question</label>
+      <input id="chatInput" maxlength="500" autocomplete="off" required>
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </section>
+  <script src="/main.js" defer></script>
+</body>
+</html>
